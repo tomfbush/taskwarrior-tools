@@ -2,6 +2,10 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Browser automation
+
+When calling `mcp__claude-in-chrome__computer`, ask for fewer rows, fewer fields or a shorter time range where the page allows it, to keep results small.
+
 ## What This Is
 
 A collection of Python/shell utilities that extend Taskwarrior on macOS. These are exposed as custom subcommands via a shell function wrapper in `~/.zshrc`.
