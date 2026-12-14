@@ -1,19 +1,14 @@
 #!/bin/bash
-TASK_OUTPUT=$(/opt/homebrew/bin/task export 2>/dev/null)
+# Tmux status bar: shows the next due task via next-task.sh
 
-NOW=$(date -u +%Y%m%dT%H%M%SZ)
-TASK=$(echo "$TASK_OUTPUT" | /usr/bin/jq -r --arg now "$NOW" '[.[] | select(.status == "pending" and .due != null and (.wait == null or .wait <= $now))] | sort_by(.due) | .[0]' 2>/dev/null)
+TASK=$(~/.local/bin/next-task.sh 2>/dev/null)
 
-if [[ -z "$TASK" || "$TASK" == "null" ]]; then
+if [[ -z "$TASK" ]]; then
     echo "Nothing due"
 else
-    ID=$(echo "$TASK" | /usr/bin/jq -r '.id')
-    PROJECT=$(echo "$TASK" | /usr/bin/jq -r '.project')
-    DUE=$(echo "$TASK" | /usr/bin/jq -r '.due')
-    DESC=$(echo "$TASK" | /usr/bin/jq -r '.description')
-    
-    DUE_EPOCH=$(date -j -u -f "%Y%m%dT%H%M%SZ" "$DUE" +%s 2>/dev/null)
-    DUE_READABLE=$(date -r $DUE_EPOCH "+%H:%M" 2>/dev/null)
-    
-    echo "$ID $PROJECT $DUE_READABLE $DESC"
+    ID=$(/usr/bin/jq -r '.id' <<< "$TASK")
+    PROJECT=$(/usr/bin/jq -r '.project' <<< "$TASK")
+    DUE_TIME=$(/usr/bin/jq -r '.due_time' <<< "$TASK")
+    DESC=$(/usr/bin/jq -r '.desc' <<< "$TASK")
+    echo "$ID $PROJECT $DUE_TIME $DESC"
 fi
